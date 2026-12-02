@@ -1,0 +1,10 @@
+{
+  "name": "winter-woods",
+  "version": "1.0.0",
+  "description": "Christmas and winter theme for Claude: a northern woods ski resort where autumn turns to snow as your context fills, melts when you compact, with Christmas and New Year countdowns on a wooden sign",
+  "author": { "name": "namervin" },
+  "license": "MIT",
+  "repository": "https://github.com/namervin/winter-woods",
+  "keywords": ["claude-theme", "christmas", "holiday", "winter", "snow", "countdown", "new-year", "fall", "ski", "context-window"],
+  "types": "./types/index.d.ts"
+}

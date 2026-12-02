@@ -1,0 +1,6 @@
+{
+  "name": "winter-woods",
+  "owner": { "name": "namervin" },
+  "description": "Christmas and winter themes for Claude",
+  "plugins": [{ "name": "winter-woods", "source": "./", "description": "Christmas and winter theme for Claude with snow that tracks your context window" }]
+}
