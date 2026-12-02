@@ -86,6 +86,12 @@ function peak(line: Pt[], x: number, h: number, seed: number, grow: number): str
   )
 }
 
+// A strip of landscape plus a mirrored copy on each side, so a window wider than
+// 16:9 shows more country instead of a hard edge.
+function wide(id: string, content: string): string {
+  return `<g id="${id}">${content}</g><use href="#${id}" transform="scale(-1 1)"/><use href="#${id}" transform="matrix(-1 0 0 1 3200 0)"/>`
+}
+
 // Distant forest silhouette as one path.
 function forest(baseY: number, h: number, step: number, seed: number, fill: string): string {
   let d = `M0 900 L0 ${baseY}`
@@ -281,7 +287,7 @@ function lodge(L: number): string {
   )
 }
 
-// The wooden countdown sign, pinned to the bottom right so no window crops it.
+// The wooden countdown sign, placed in scene units so it scales with the landscape.
 function sign(c: Counts, L: number): string {
   const text = (x: number, y: number, size: number, fill: string, anchor: string, s: string): string => {
     const a = `font-family="serif" font-weight="700" font-size="${size}" text-anchor="${anchor}"`
@@ -316,7 +322,7 @@ function sign(c: Counts, L: number): string {
   const noVac = c.vac === undefined
 
   return (
-    '<svg x="75.4%" y="77.4%" width="10.8%" height="17.6%" viewBox="0 0 320 290" preserveAspectRatio="xMinYMax meet">' +
+    '<svg x="1206" y="697" width="173" height="158" viewBox="0 0 320 290" preserveAspectRatio="xMinYMax meet">' +
     '<ellipse cx="160" cy="270" rx="148" ry="16" fill="#140d07" opacity="0.45"/>' +
     post(48) +
     post(253) +
@@ -502,7 +508,7 @@ export function buildScene(level: number, c: Counts): string {
   let flakes = ''
 
   for (let i = 0; i < 8 + Math.round(L * 60); i++) {
-    flakes += `<circle class="fl" cx="${f(rnd(i + 200) * 1600)}" cy="-10" r="${f(1 + rnd(i + 300) * 2.8)}" fill="#fff" opacity="${f(0.45 + rnd(i + 350) * 0.5)}" style="animation-duration:${f(8 + rnd(i + 400) * 10)}s;animation-delay:-${f(rnd(i + 500) * 18)}s"/>`
+    flakes += `<circle class="fl" cx="${f(rnd(i + 200) * 1600)}" cy="-200" r="${f(1 + rnd(i + 300) * 2.8)}" fill="#fff" opacity="${f(0.45 + rnd(i + 350) * 0.5)}" style="animation-duration:${f(8 + rnd(i + 400) * 10)}s;animation-delay:-${f(rnd(i + 500) * 18)}s"/>`
   }
   let leaves = ''
 
@@ -569,7 +575,7 @@ export function buildScene(level: number, c: Counts): string {
     '.tw{animation:tw 3.5s ease-in-out infinite}' +
     '@keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}' +
     '.fl{animation:fl 12s linear infinite}' +
-    '@keyframes fl{0%{transform:translate(0,0)}50%{transform:translate(45px,465px)}100%{transform:translate(15px,930px)}}' +
+    '@keyframes fl{0%{transform:translate(0,0)}50%{transform:translate(45px,565px)}100%{transform:translate(15px,1130px)}}' +
     '.lf{animation:lf 14s linear infinite}' +
     '@keyframes lf{0%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(70px,460px) rotate(220deg)}100%{transform:translate(-30px,930px) rotate(430deg)}}' +
     '.up{animation:up 32s linear infinite}' +
@@ -608,22 +614,31 @@ export function buildScene(level: number, c: Counts): string {
   const midRidge = ridge([[0, 600], [250, 530], [430, 610], [700, 540], [920, 625], [1060, 470], [1200, 300], [1310, 420], [1450, 545], [1600, 515]], 24, 71)
 
   const scenery =
-    '<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">' +
-    `<rect width="1600" height="900" fill="url(#sky)"/>${stars}` +
+    // The whole 1600x900 scene always fits; spare room fills with sky and landscape.
+    '<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax meet" overflow="visible">' +
+    '<rect x="-1600" y="-2000" width="4800" height="2001" fill="#070c1f"/>' +
+    wide('bgsky', '<rect width="1600" height="900" fill="url(#sky)"/>') +
+    stars +
     '<circle cx="310" cy="140" r="110" fill="url(#moon)"/><circle cx="310" cy="140" r="36" fill="#fbf1d6"/><circle cx="299" cy="131" r="8" fill="#e6d9b8"/><circle cx="322" cy="152" r="5" fill="#e6d9b8"/><circle cx="303" cy="156" r="3.5" fill="#e6d9b8"/>' +
-    `<polygon points="${pts(farRidge)} 1600,900 0,900" fill="url(#far)"/>` +
-    peak(farRidge, 520, 72, 5, L) +
-    peak(farRidge, 180, 48, 25, L) +
-    peak(farRidge, 1520, 48, 45, L) +
-    '<rect x="0" y="455" width="1600" height="150" fill="url(#mist)"/>' +
-    `<polygon points="${pts(midRidge)} 1600,900 0,900" fill="url(#mid)"/>` +
-    peak(midRidge, 1200, 110, 65, L) +
+    wide(
+      'bghills',
+      `<polygon points="${pts(farRidge)} 1600,900 0,900" fill="url(#far)"/>` +
+        peak(farRidge, 520, 72, 5, L) +
+        peak(farRidge, 180, 48, 25, L) +
+        peak(farRidge, 1520, 48, 45, L) +
+        '<rect x="0" y="455" width="1600" height="150" fill="url(#mist)"/>' +
+        `<polygon points="${pts(midRidge)} 1600,900 0,900" fill="url(#mid)"/>` +
+        peak(midRidge, 1200, 110, 65, L),
+    ) +
     slopes() +
     chairlift() +
     '<rect x="0" y="590" width="1600" height="110" fill="url(#mist)"/>' +
-    forest(668, 40, 20, 2, '#1a2c3e') +
-    forest(698, 46, 28, 9, '#122a2a') +
-    '<path d="M0 722 C300 686 600 742 900 718 C1200 694 1400 670 1600 712 L1600 900 L0 900Z" fill="url(#earth)"/>' +
+    wide(
+      'bgwoods',
+      forest(668, 40, 20, 2, '#1a2c3e') +
+        forest(698, 46, 28, 9, '#122a2a') +
+        '<path d="M0 722 C300 686 600 742 900 718 C1200 694 1400 670 1600 712 L1600 900 L0 900Z" fill="url(#earth)"/>',
+    ) +
     belt +
     '<path d="M0 738 C200 718 380 752 640 736 C900 720 1200 726 1600 734 L1600 900 L0 900Z" fill="url(#earth)"/>' +
     '<path d="M458 742 C450 790 395 825 410 900 L540 900 C505 832 515 790 496 742Z" fill="#8b7a5a" opacity="0.5"/>' +
@@ -645,6 +660,7 @@ export function buildScene(level: number, c: Counts): string {
     '<ellipse cx="742" cy="756" rx="20" ry="15" fill="#d96a1f"/><path d="M742 741 q-11 15 0 30 q11 -15 0 -30" stroke="#a84c12" stroke-width="2" fill="none"/><rect x="739" y="735" width="5" height="8" fill="#4a5a2a"/><ellipse cx="770" cy="763" rx="13" ry="10" fill="#e0852f"/><rect x="768" y="749" width="3" height="6" fill="#4a5a2a"/>' +
     bushes +
     deer +
+    wide('bgsnow', `<path d="M0 ${f(top)} L1600 ${f(top - 14)} L1600 900 L0 900Z" fill="url(#drift)" opacity="${snowOp}"/><rect y="${f(top + 40)}" width="1600" height="${f(860 - top)}" fill="#e8effc" opacity="${f(Math.min(0.75, L * 3))}"/>`) +
     `<path d="M0 ${f(top)} C150 ${f(top - 26)} 300 ${f(top + 16)} 480 ${f(top - 8)} S800 ${f(top + 18)} 1000 ${f(top - 16)} S1400 ${f(top + 12)} 1600 ${f(top - 14)} L1600 900 L0 900Z" fill="url(#drift)" opacity="${snowOp}"/>` +
     `<path d="M0 ${f(top + 46)} C240 ${f(top + 12)} 420 ${f(top + 66)} 720 ${f(top + 38)} S1300 ${f(top + 62)} 1600 ${f(top + 26)} L1600 900 L0 900Z" fill="#e8effc" opacity="${f(Math.min(0.75, L * 3))}"/>` +
     `<path d="M90 ${f(top + 40)} q60 -14 130 2 M520 ${f(top + 62)} q80 -16 170 4 M1140 ${f(top + 38)} q60 -14 150 3" stroke="#9fb4da" stroke-width="3" fill="none" opacity="${snowOp}"/>` +
@@ -654,7 +670,8 @@ export function buildScene(level: number, c: Counts): string {
     (c.party ? fireworks() : '') +
     leaves +
     flakes +
+    sign(c, L) +
     '</svg>'
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><style>${css}</style><defs>${defs}</defs>${scenery}${sign(c, L)}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><style>${css}</style><defs>${defs}</defs>${scenery}</svg>`
 }

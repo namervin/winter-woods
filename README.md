@@ -8,11 +8,17 @@ A cozy northern woods ski resort behind your Claude chat. It starts in autumn an
 
 ## Install
 
-Type this at the prompt of a terminal `claude` session, answer `y` to add the marketplace, then pick a scope:
+Paste this into Claude Code:
 
 ```
-/plugin install winter-woods --marketplace namervin/winter-woods
+Install the mod from https://github.com/namervin/winter-woods without a plugin marketplace.
+Clone it to ~/claude-mods/winter-woods (or run git pull there if it exists), then back up
+~/.claude/settings.json and add that folder to env.CLAUDE_CODE_PLUGIN_DIRS, keeping any
+existing value and using this system's path list separator. Change nothing else, then tell
+me to restart Claude.
 ```
+
+Then quit Claude fully, reopen it, and start a new session. To update later, ask Claude to run `git pull` in that folder.
 
 The scene draws in the Claude desktop and mobile apps. The terminal does not draw themes. It needs a Claude build that supports mods.
 
@@ -27,9 +33,7 @@ The scene draws in the Claude desktop and mobile apps. The terminal does not dra
 
 ## Remove
 
-```
-/plugin uninstall winter-woods
-```
+Ask Claude to remove the winter-woods folder from `CLAUDE_CODE_PLUGIN_DIRS` in `~/.claude/settings.json`, then restart Claude.
 
 ## Notes
 
