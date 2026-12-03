@@ -3,7 +3,7 @@ import type { Register, ThemeSetArgs } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
 import { buildScene } from './scene.js'
-import type { Counts } from './scene.js'
+import type { Counts, Phase } from './scene.js'
 
 // The snow is full at 400k tokens, or at the model's window if that is smaller.
 const FULL_SNOW_TOKENS = 400000
@@ -35,6 +35,17 @@ const { theme } = makeColors({
 
 const levelOf = (tokens: number, window: number): number =>
   Math.max(0, Math.min(1, tokens / Math.min(window || FULL_SNOW_TOKENS, FULL_SNOW_TOKENS)))
+
+// Time of day by the local clock.
+function phaseAt(now: number): Phase {
+  const h = new Date(now).getHours()
+
+  if (h >= 6 && h < 8) return 'dawn'
+  if (h >= 8 && h < 17) return 'day'
+  if (h >= 17 && h < 19) return 'dusk'
+
+  return 'night'
+}
 
 function span(ms: number): string {
   const days = Math.floor(ms / DAY)
@@ -137,7 +148,7 @@ export const register: Register = on => {
 
     return (
       <Svg
-        source={buildScene(level, counts(now))}
+        source={buildScene(level, counts(now), phaseAt(now))}
         alt="A northern woods ski resort turning from autumn to snow, with a countdown sign"
         isInteractive
       />

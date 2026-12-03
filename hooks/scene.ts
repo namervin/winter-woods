@@ -495,14 +495,65 @@ function fireworks(): string {
   return out
 }
 
-export function buildScene(level: number, c: Counts): string {
+export type Phase = 'dawn' | 'day' | 'dusk' | 'night'
+
+type Stops = [number, string][]
+
+// Sky and hill colors for each time of day.
+const LIGHT: Record<Phase, { sky: Stops; far: Stops; mid: Stops }> = {
+  dawn: {
+    sky: [[0, '#2a3a6e'], [0.4, '#6a6fa8'], [0.65, '#c78aa0'], [0.88, '#ffcf9a']],
+    far: [[0, '#7681ac'], [1, '#b08a9c']],
+    mid: [[0, '#5a6a9c'], [0.45, '#3d4c76'], [1, '#26324f']],
+  },
+  day: {
+    sky: [[0, '#3f78b8'], [0.4, '#6aa3d6'], [0.65, '#9cc6e8'], [0.88, '#dcebf6']],
+    far: [[0, '#8facd0'], [1, '#b9cbe0']],
+    mid: [[0, '#6d8cb8'], [0.45, '#4d6a94'], [1, '#2f466a']],
+  },
+  dusk: {
+    sky: [[0, '#070c1f'], [0.4, '#1b2450'], [0.65, '#4a3d68'], [0.78, '#a45f68'], [0.88, '#e0925a']],
+    far: [[0, '#55628f'], [1, '#7a6584']],
+    mid: [[0, '#46548a'], [0.45, '#2f3b66'], [1, '#1f2946']],
+  },
+  night: {
+    sky: [[0, '#040714'], [0.4, '#0b1230'], [0.65, '#172047'], [0.88, '#2b3763']],
+    far: [[0, '#34406a'], [1, '#2c3358']],
+    mid: [[0, '#2b3763'], [0.45, '#1d2748'], [1, '#141c34']],
+  },
+}
+
+function sun(x: number, y: number, core: string, halo: string): string {
+  return `<circle cx="${x}" cy="${y}" r="100" fill="${halo}" opacity="0.16"/><circle cx="${x}" cy="${y}" r="64" fill="${halo}" opacity="0.24"/><circle cx="${x}" cy="${y}" r="38" fill="${core}"/>`
+}
+
+function celestial(phase: Phase): string {
+  if (phase === 'dawn') {
+    return sun(1010, 395, '#ffe3b0', '#ffb36b')
+  }
+  if (phase === 'dusk') {
+    return sun(310, 400, '#ffb067', '#ff7a45')
+  }
+  if (phase === 'day') {
+    const clouds = [[560, 130, 1], [900, 220, 0.7], [1420, 110, 0.9], [120, 260, 0.6]]
+      .map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="80" ry="22"/><ellipse cx="-24" cy="-16" rx="40" ry="24"/><ellipse cx="28" cy="-10" rx="34" ry="20"/></g>`)
+      .join('')
+
+    return sun(310, 140, '#fff4c2', '#ffe27a') + `<g fill="#fff" opacity="0.85">${clouds}</g>`
+  }
+
+  return '<circle cx="310" cy="140" r="110" fill="url(#moon)"/><circle cx="310" cy="140" r="36" fill="#fbf1d6"/><circle cx="299" cy="131" r="8" fill="#e6d9b8"/><circle cx="322" cy="152" r="5" fill="#e6d9b8"/><circle cx="303" cy="156" r="3.5" fill="#e6d9b8"/>'
+}
+
+export function buildScene(level: number, c: Counts, phase: Phase): string {
+  const light = LIGHT[phase]
   const L = Math.max(0, Math.min(1, level))
   const snowOp = f(Math.min(1, L * 6))
   const top = 838 - 100 * L
 
   let stars = ''
 
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < (phase === 'night' ? 64 : 0); i++) {
     stars += `<circle${i % 3 ? '' : ' class="tw"'} cx="${f(rnd(i) * 1600)}" cy="${f(rnd(i + 90) * 340)}" r="${f(0.5 + rnd(i + 50) * 1.2)}" fill="#fff6e0" opacity="${f(0.4 + rnd(i + 8) * 0.6)}"/>`
   }
   let flakes = ''
@@ -589,9 +640,9 @@ export function buildScene(level: number, c: Counts): string {
     (c.party ? '.fw{animation:fw 3s ease-out infinite}@keyframes fw{0%{transform:scale(.08);opacity:0}12%{opacity:1}70%{opacity:.85}100%{transform:scale(1.15);opacity:0}}' : '')
 
   const defs =
-    grad('sky', [[0, '#070c1f'], [0.4, '#1b2450'], [0.65, '#4a3d68'], [0.78, '#a45f68'], [0.88, '#e0925a']]) +
-    grad('far', [[0, '#55628f'], [1, '#7a6584']]) +
-    grad('mid', [[0, '#46548a'], [0.45, '#2f3b66'], [1, '#1f2946']]) +
+    grad('sky', light.sky) +
+    grad('far', light.far) +
+    grad('mid', light.mid) +
     grad('cap', [[0, '#ffffff'], [1, '#c3d3ef']]) +
     grad('pine', [[0, '#27533f'], [1, '#0e2822']]) +
     grad('earth', [[0, '#5b4a2c'], [1, '#2b2116']]) +
@@ -616,10 +667,10 @@ export function buildScene(level: number, c: Counts): string {
   const scenery =
     // The whole 1600x900 scene always fits; spare room fills with sky and landscape.
     '<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax meet" overflow="visible">' +
-    '<rect x="-1600" y="-2000" width="4800" height="2001" fill="#070c1f"/>' +
+    `<rect x="-1600" y="-2000" width="4800" height="2001" fill="${light.sky[0]![1]}"/>` +
     wide('bgsky', '<rect width="1600" height="900" fill="url(#sky)"/>') +
     stars +
-    '<circle cx="310" cy="140" r="110" fill="url(#moon)"/><circle cx="310" cy="140" r="36" fill="#fbf1d6"/><circle cx="299" cy="131" r="8" fill="#e6d9b8"/><circle cx="322" cy="152" r="5" fill="#e6d9b8"/><circle cx="303" cy="156" r="3.5" fill="#e6d9b8"/>' +
+    celestial(phase) +
     wide(
       'bghills',
       `<polygon points="${pts(farRidge)} 1600,900 0,900" fill="url(#far)"/>` +

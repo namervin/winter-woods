@@ -25,6 +25,7 @@ The scene draws in the Claude desktop and mobile apps. The terminal does not dra
 ## What you get
 
 * **Snow as a context meter.** It builds from 0 to 400k tokens, or to your model's context window if that is smaller. Leaves drop, pines and roofs whiten, drifts bank up around the sign.
+* **Day and night.** The sky follows your local clock: sunrise from 6 AM, blue sky from 8 AM, sunset from 5 PM, moon and stars from 7 PM.
 * **Melt on compact.** Compacting thaws the scene over a few seconds.
 * **Countdown sign.** Christmas and New Year, counted in your local time, rolling over every year.
 * **Fireworks.** When the New Year countdown ends, the sky lights up all New Year's Day.
